@@ -96,7 +96,6 @@
       margin-left: 0.5rem;
     }
 
-    /* 5-Column Grid */
     .columns-grid {
       max-width: 1400px;
       margin: 0 auto 3rem auto;
@@ -186,7 +185,6 @@
       width: 100%;
     }
 
-    /* Class Notes Section */
     .notes-section {
       max-width: 1400px;
       margin: 0 auto 3rem auto;
@@ -254,4 +252,292 @@
       cursor: pointer;
       margin-bottom: 0.5rem;
       background: var(--bg);
-      display:
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 500;
+    }
+
+    .note-tab.active {
+      background: var(--line);
+      color: #ffffff;
+    }
+
+    .note-viewer {
+      background: var(--bg);
+      padding: 1.5rem;
+      border-radius: 8px;
+      min-height: 250px;
+      white-space: pre-wrap;
+      font-family: inherit;
+    }
+
+    .muted-text {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .panda-corner {
+      position: fixed;
+      bottom: 16px;
+      right: 20px;
+      font-size: 2rem;
+      opacity: 0.85;
+      user-select: none;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🐼 Ryan Widmer</h1>
+    <div class="controls">
+      <button class="secondary" id="exportBtn" onclick="exportConfig()" style="display:none;">Copy Code to Save Permanently</button>
+      <button class="edit-toggle" id="toggleEditBtn" onclick="toggleEditMode()" title="Edit Links">?</button>
+    </div>
+  </header>
+
+  <main class="columns-grid" id="columnsContainer"></main>
+
+  <section class="notes-section">
+    <div class="notes-header">
+      <div>
+        <h2>Class Notes 🐼</h2>
+        <p class="muted-text">Click + to upload .txt or .md notes from your computer.</p>
+      </div>
+      <label for="fileUpload" class="upload-btn" title="Upload Note File">+</label>
+      <input type="file" id="fileUpload" accept=".txt,.md,.csv,.json" multiple style="display:none;" onchange="handleFileUpload(event)" />
+    </div>
+
+    <div class="notes-layout">
+      <div class="notes-list" id="notesList"></div>
+      <div class="note-viewer" id="noteViewer">Select or upload a note file on the left to view it here.</div>
+    </div>
+  </section>
+
+  <div class="panda-corner">🐼</div>
+
+  <script>
+    const DEFAULT_DATA = [
+      {
+        title: "Classes",
+        links: [
+          { name: "Canvas / LMS", url: "https://canvas.instructure.com" },
+          { name: "University Email", url: "https://mail.google.com" }
+        ]
+      },
+      {
+        title: "Study Tools",
+        links: [
+          { name: "Quizlet", url: "https://quizlet.com" },
+          { name: "Google Scholar", url: "https://scholar.google.com" }
+        ]
+      },
+      {
+        title: "Productivity",
+        links: [
+          { name: "Google Drive", url: "https://drive.google.com" },
+          { name: "Notion", url: "https://notion.so" }
+        ]
+      },
+      {
+        title: "Resources",
+        links: [
+          { name: "Library Portal", url: "https://www.worldcat.org" },
+          { name: "Citation Generator", url: "https://www.mybib.com" }
+        ]
+      },
+      {
+        title: "Personal",
+        links: [
+          { name: "YouTube", url: "https://youtube.com" },
+          { name: "GitHub", url: "https://github.com" }
+        ]
+      }
+    ];
+
+    let columnsData = JSON.parse(localStorage.getItem("myDashboardLinks")) || DEFAULT_DATA;
+    let notesData = JSON.parse(localStorage.getItem("myClassNotes")) || [
+      { name: "Welcome_Note.txt", content: "Welcome! Click '+' above to add your own .txt or .md class notes.\n\nNotes uploaded here save automatically in your browser." }
+    ];
+    let isEditMode = false;
+    let activeNoteIndex = 0;
+
+    function saveLinks() {
+      localStorage.setItem("myDashboardLinks", JSON.stringify(columnsData));
+    }
+
+    function saveNotes() {
+      localStorage.setItem("myClassNotes", JSON.stringify(notesData));
+    }
+
+    function renderColumns() {
+      const container = document.getElementById("columnsContainer");
+      container.innerHTML = "";
+      if (isEditMode) {
+        container.classList.add("edit-mode");
+      } else {
+        container.classList.remove("edit-mode");
+      }
+
+      columnsData.forEach((col, colIndex) => {
+        const card = document.createElement("div");
+        card.className = "column-card";
+
+        const title = document.createElement("div");
+        title.className = "column-title";
+        title.textContent = col.title;
+        if (isEditMode) {
+          title.contentEditable = "true";
+          title.onblur = (e) => {
+            columnsData[colIndex].title = e.target.textContent.trim() || "Untitled";
+            saveLinks();
+          };
+        }
+        card.appendChild(title);
+
+        const ul = document.createElement("ul");
+        ul.className = "link-list";
+
+        col.links.forEach((link, linkIndex) => {
+          const li = document.createElement("li");
+          li.className = "link-item";
+
+          const a = document.createElement("a");
+          a.href = link.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = link.name;
+          li.appendChild(a);
+
+          if (isEditMode) {
+            const delBtn = document.createElement("button");
+            delBtn.className = "danger";
+            delBtn.textContent = "X";
+            delBtn.onclick = () => {
+              columnsData[colIndex].links.splice(linkIndex, 1);
+              saveLinks();
+              renderColumns();
+            };
+            li.appendChild(delBtn);
+          }
+
+          ul.appendChild(li);
+        });
+
+        card.appendChild(ul);
+
+        const form = document.createElement("div");
+        form.className = "add-link-form";
+        form.innerHTML = `
+          <input type="text" id="name-${colIndex}" placeholder="Link Name (e.g. Syllabus)" />
+          <input type="url" id="url-${colIndex}" placeholder="https://..." />
+          <button onclick="addLink(${colIndex})">+ Add Link</button>
+        `;
+        card.appendChild(form);
+
+        container.appendChild(card);
+      });
+    }
+
+    function addLink(colIndex) {
+      const nameInput = document.getElementById(`name-${colIndex}`);
+      const urlInput = document.getElementById(`url-${colIndex}`);
+      const name = nameInput.value.trim();
+      let url = urlInput.value.trim();
+
+      if (!name || !url) {
+        alert("Please enter both a name and a URL.");
+        return;
+      }
+      if (!url.startsWith("http://") && !url.startsWith("https://")) {
+        url = "https://" + url;
+      }
+
+      columnsData[colIndex].links.push({ name, url });
+      saveLinks();
+      renderColumns();
+    }
+
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      const btn = document.getElementById("toggleEditBtn");
+      const exportBtn = document.getElementById("exportBtn");
+      btn.textContent = isEditMode ? "✓" : "?";
+      exportBtn.style.display = isEditMode ? "inline-block" : "none";
+      renderColumns();
+    }
+
+    function exportConfig() {
+      const codeSnippet = `const DEFAULT_DATA = ${JSON.stringify(columnsData, null, 2)};`;
+      navigator.clipboard.writeText(codeSnippet).then(() => {
+        alert("Copied! To make these links permanent across all devices, open index.html on GitHub and replace the DEFAULT_DATA section with what you just copied.");
+      });
+    }
+
+    function renderNotes() {
+      const list = document.getElementById("notesList");
+      const viewer = document.getElementById("noteViewer");
+      list.innerHTML = "";
+
+      if (notesData.length === 0) {
+        list.innerHTML = `<p class="muted-text">No notes uploaded yet.</p>`;
+        viewer.textContent = "Click '+' to upload a .txt or .md file to read it here.";
+        return;
+      }
+
+      notesData.forEach((note, index) => {
+        const tab = document.createElement("div");
+        tab.className = `note-tab ${index === activeNoteIndex ? "active" : ""}`;
+        
+        const titleSpan = document.createElement("span");
+        titleSpan.textContent = note.name;
+        titleSpan.onclick = () => {
+          activeNoteIndex = index;
+          renderNotes();
+        };
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "danger";
+        delBtn.textContent = "X";
+        delBtn.onclick = (e) => {
+          e.stopPropagation();
+          notesData.splice(index, 1);
+          activeNoteIndex = 0;
+          saveNotes();
+          renderNotes();
+        };
+
+        tab.appendChild(titleSpan);
+        tab.appendChild(delBtn);
+        list.appendChild(tab);
+      });
+
+      if (notesData[activeNoteIndex]) {
+        viewer.textContent = notesData[activeNoteIndex].content;
+      }
+    }
+
+    function handleFileUpload(event) {
+      const files = event.target.files;
+      for (let file of files) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          notesData.unshift({
+            name: file.name,
+            content: e.target.result
+          });
+          activeNoteIndex = 0;
+          saveNotes();
+          renderNotes();
+        };
+        reader.readAsText(file);
+      }
+    }
+
+    renderColumns();
+    renderNotes();
+  </script>
+</body>
+</html>
