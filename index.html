@@ -6,14 +6,16 @@
   <title>Ryan Widmer</title>
   <style>
     :root {
-      --bg: #F4F1EA;
-      --surface: #ffffff;
+      --bg-overlay: rgba(244, 241, 234, 0.15);
+      --glass-surface: rgba(255, 255, 255, 0.65);
+      --glass-surface-hover: rgba(255, 255, 255, 0.8);
       --text: #000000;
-      --muted: #687180;
+      --muted: #4A5568;
       --line: #00274C;
       --accent: #FFCB05;
       --accent-soft: #FFCB05;
-      --shadow: 0 8px 28px rgba(25, 35, 50, .055);
+      --shadow: 0 8px 32px 0 rgba(0, 39, 76, 0.15);
+      --border-glass: 1px solid rgba(255, 255, 255, 0.45);
     }
 
     * {
@@ -24,7 +26,8 @@
     }
 
     body {
-      background-color: var(--bg);
+      background: linear-gradient(rgba(244, 241, 234, 0.25), rgba(244, 241, 234, 0.25)), url('background.jpg') no-repeat center center fixed;
+      background-size: cover;
       color: var(--text);
       padding: 2rem;
       line-height: 1.5;
@@ -42,6 +45,14 @@
       padding-bottom: 1rem;
       flex-wrap: wrap;
       gap: 1rem;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.55);
+      border: var(--border-glass);
+      border-bottom: 3px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem 1.5rem;
+      box-shadow: var(--shadow);
     }
 
     h1 {
@@ -50,6 +61,7 @@
       display: flex;
       align-items: center;
       gap: 0.6rem;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.6);
     }
 
     .controls {
@@ -66,11 +78,12 @@
       border-radius: 8px;
       font-weight: 600;
       cursor: pointer;
-      transition: opacity 0.2s;
+      transition: all 0.2s ease;
     }
 
     button:hover {
-      opacity: 0.85;
+      opacity: 0.9;
+      transform: translateY(-1px);
     }
 
     button.edit-toggle {
@@ -87,6 +100,7 @@
     button.secondary {
       background-color: var(--accent-soft);
       color: var(--line);
+      box-shadow: 0 2px 8px rgba(255, 203, 5, 0.3);
     }
 
     button.danger {
@@ -96,6 +110,7 @@
       margin-left: 0.5rem;
     }
 
+    /* 5-Column Grid with Frosted Glass */
     .columns-grid {
       max-width: 1400px;
       margin: 0 auto 3rem auto;
@@ -112,13 +127,22 @@
     }
 
     .column-card {
-      background: var(--surface);
-      border-radius: 12px;
+      background: var(--glass-surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 14px;
       padding: 1.25rem;
       box-shadow: var(--shadow);
+      border: var(--border-glass);
       border-top: 5px solid var(--accent);
       display: flex;
       flex-direction: column;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .column-card:hover {
+      background: var(--glass-surface-hover);
+      transform: translateY(-2px);
     }
 
     .column-title {
@@ -127,13 +151,14 @@
       color: var(--line);
       margin-bottom: 1rem;
       padding-bottom: 0.5rem;
-      border-bottom: 1px solid #e5e7eb;
+      border-bottom: 1px solid rgba(0, 39, 76, 0.15);
     }
 
     .column-title[contenteditable="true"] {
-      background: #fffbeb;
-      outline: 2px dashed var(--accent-soft);
+      background: rgba(255, 203, 5, 0.25);
+      outline: 2px dashed var(--line);
       padding: 0.25rem;
+      border-radius: 4px;
     }
 
     .link-list {
@@ -151,23 +176,23 @@
     .link-item a {
       color: var(--text);
       text-decoration: none;
-      font-weight: 500;
-      padding: 0.35rem 0.5rem;
+      font-weight: 600;
+      padding: 0.4rem 0.5rem;
       border-radius: 6px;
       display: block;
       width: 100%;
-      transition: background 0.15s;
+      transition: background 0.15s, color 0.15s;
     }
 
     .link-item a:hover {
-      background-color: var(--bg);
+      background-color: rgba(0, 39, 76, 0.1);
       color: var(--line);
     }
 
     .add-link-form {
       margin-top: 1rem;
       padding-top: 0.75rem;
-      border-top: 1px dashed var(--muted);
+      border-top: 1px dashed rgba(0, 39, 76, 0.25);
       display: none;
       flex-direction: column;
       gap: 0.5rem;
@@ -179,19 +204,24 @@
 
     input[type="text"], input[type="url"] {
       padding: 0.5rem;
-      border: 1px solid var(--muted);
+      border: 1px solid rgba(0, 39, 76, 0.25);
+      background: rgba(255, 255, 255, 0.7);
       border-radius: 6px;
       font-size: 0.85rem;
       width: 100%;
     }
 
+    /* Class Notes Section with Frosted Glass */
     .notes-section {
       max-width: 1400px;
       margin: 0 auto 3rem auto;
-      background: var(--surface);
-      border-radius: 12px;
+      background: var(--glass-surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 14px;
       padding: 2rem;
       box-shadow: var(--shadow);
+      border: var(--border-glass);
       border-left: 6px solid var(--line);
     }
 
@@ -223,12 +253,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: opacity 0.2s;
+      transition: all 0.2s ease;
       line-height: 1;
+      box-shadow: 0 2px 8px rgba(255, 203, 5, 0.3);
     }
 
     .upload-btn:hover {
-      opacity: 0.85;
+      transform: scale(1.08);
+      opacity: 0.9;
     }
 
     .notes-layout {
@@ -242,7 +274,7 @@
     }
 
     .notes-list {
-      border-right: 1px solid #e5e7eb;
+      border-right: 1px solid rgba(0, 39, 76, 0.15);
       padding-right: 1rem;
     }
 
@@ -251,11 +283,12 @@
       border-radius: 8px;
       cursor: pointer;
       margin-bottom: 0.5rem;
-      background: var(--bg);
+      background: rgba(255, 255, 255, 0.4);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-weight: 500;
+      font-weight: 600;
+      transition: background 0.15s;
     }
 
     .note-tab.active {
@@ -264,17 +297,20 @@
     }
 
     .note-viewer {
-      background: var(--bg);
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(8px);
       padding: 1.5rem;
       border-radius: 8px;
       min-height: 250px;
       white-space: pre-wrap;
       font-family: inherit;
+      border: 1px solid rgba(255, 255, 255, 0.3);
     }
 
     .muted-text {
       color: var(--muted);
       font-size: 0.9rem;
+      font-weight: 500;
     }
 
     .panda-corner {
@@ -431,7 +467,7 @@
         const form = document.createElement("div");
         form.className = "add-link-form";
         form.innerHTML = `
-          <input type="text" id="name-${colIndex}" placeholder="Link Name (e.g. Syllabus)" />
+          <input type="text" id="name-${colIndex}" placeholder="Link Name" />
           <input type="url" id="url-${colIndex}" placeholder="https://..." />
           <button onclick="addLink(${colIndex})">+ Add Link</button>
         `;
