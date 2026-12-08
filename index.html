@@ -1,118 +1,237 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>My Personal Website</title>
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f5f5f5;
-            color: #222;
-            margin: 0;
-        }
-
-        header {
-            background-color: #222;
-            color: white;
-            text-align: center;
-            padding: 60px 20px;
-        }
-
-        nav {
-            background-color: #333;
-            padding: 15px;
-            text-align: center;
-        }
-
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin: 15px;
-        }
-
-        main {
-            max-width: 850px;
-            margin: 40px auto;
-            padding: 20px;
-        }
-
-        section {
-            background: white;
-            padding: 25px;
-            margin-bottom: 25px;
-            border-radius: 10px;
-        }
-
-        h2 {
-            color: #333;
-        }
-
-        a {
-            color: #2865b0;
-        }
-
-        footer {
-            text-align: center;
-            padding: 25px;
-            color: #777;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ryan's Hub</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --text: #20242b;
+      --muted: #687180;
+      --line: #e5e8ed;
+      --accent: #315f9d;
+      --accent-soft: #edf3fb;
+      --shadow: 0 8px 28px rgba(25, 35, 50, .055);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      line-height: 1.55;
+    }
+    a { color: inherit; }
+    .shell { width: min(1100px, calc(100% - 40px)); margin: 0 auto; }
+    header { padding: 42px 0 26px; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { font-weight: 750; font-size: 1.15rem; letter-spacing: -.03em; }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    nav a {
+      text-decoration: none; color: var(--muted); padding: 8px 12px;
+      border-radius: 9px; font-size: .92rem;
+    }
+    nav a:hover { color: var(--text); background: #eaedf2; }
+    .hero { padding: 58px 0 48px; max-width: 760px; }
+    .eyebrow { color: var(--accent); font-size: .78rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 1.04; letter-spacing: -.065em; margin: 12px 0 18px; }
+    .hero p { color: var(--muted); font-size: 1.12rem; max-width: 610px; margin: 0; }
+    .hero-actions { display: flex; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
+    .button {
+      display: inline-block; text-decoration: none; border: 1px solid var(--line);
+      background: var(--surface); padding: 10px 15px; border-radius: 10px;
+      font-size: .92rem; font-weight: 650;
+    }
+    .button.primary { background: var(--text); color: white; border-color: var(--text); }
+    section { padding: 24px 0 38px; scroll-margin-top: 20px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 18px; }
+    h2 { margin: 0; font-size: 1.65rem; letter-spacing: -.04em; }
+    .section-head p { margin: 4px 0 0; color: var(--muted); font-size: .94rem; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 15px;
+      padding: 19px; box-shadow: var(--shadow);
+    }
+    .card h3 { margin: 0 0 5px; font-size: 1.02rem; letter-spacing: -.02em; }
+    .card p { color: var(--muted); margin: 0; font-size: .9rem; }
+    .card a { text-decoration: none; }
+    .card a:hover { color: var(--accent); }
+    .tag { display: inline-block; margin-top: 13px; color: var(--accent); background: var(--accent-soft); padding: 4px 8px; border-radius: 7px; font-size: .75rem; font-weight: 700; }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    input, select {
+      border: 1px solid var(--line); border-radius: 10px; background: white;
+      padding: 10px 12px; color: var(--text); font: inherit; font-size: .9rem;
+    }
+    input { flex: 1; min-width: 210px; }
+    .course { margin-bottom: 14px; overflow: hidden; }
+    .course summary {
+      cursor: pointer; list-style: none; display: flex; align-items: center;
+      justify-content: space-between; gap: 15px; font-weight: 700;
+    }
+    .course summary::-webkit-details-marker { display: none; }
+    .course summary:after { content: "+"; color: var(--muted); font-size: 1.3rem; }
+    .course[open] summary:after { content: "−"; }
+    .course-meta { color: var(--muted); font-size: .83rem; font-weight: 450; margin-top: 3px; }
+    .notes-list { border-top: 1px solid var(--line); margin-top: 15px; padding-top: 10px; display: grid; gap: 7px; }
+    .note-link { display: flex; justify-content: space-between; gap: 15px; padding: 9px 10px; border-radius: 8px; text-decoration: none; font-size: .92rem; }
+    .note-link:hover { background: var(--bg); color: var(--accent); }
+    .note-type { color: var(--muted); font-size: .78rem; white-space: nowrap; }
+    .empty { color: var(--muted); padding: 18px; text-align: center; }
+    footer { border-top: 1px solid var(--line); margin-top: 20px; padding: 25px 0 38px; color: var(--muted); font-size: .85rem; }
+    @media (max-width: 760px) {
+      .topline { align-items: flex-start; flex-direction: column; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero { padding-top: 42px; }
+    }
+    @media (max-width: 520px) {
+      .shell { width: min(100% - 28px, 1100px); }
+      .grid { grid-template-columns: 1fr; }
+      .section-head { align-items: flex-start; flex-direction: column; }
+      nav { gap: 2px; }
+      nav a { padding: 7px 9px; }
+    }
+  </style>
 </head>
-
 <body>
-
-    <header>
-        <h1>Your Name</h1>
-        <p>Welcome to my personal website.</p>
-    </header>
-
-    <nav>
-        <a href="#about">About</a>
+  <header class="shell">
+    <div class="topline">
+      <div class="brand">RYWID1 / HOME</div>
+      <nav aria-label="Main navigation">
+        <a href="#links">Links</a>
+        <a href="#notes">Class notes</a>
         <a href="#projects">Projects</a>
-        <a href="#interests">Interests</a>
-    </nav>
+        <a href="#about">About</a>
+      </nav>
+    </div>
+    <div class="hero">
+      <div class="eyebrow">Personal dashboard</div>
+      <h1>Your corner of the internet.</h1>
+      <p>A home for useful links, class notes, projects, and things I want to keep organized.</p>
+      <div class="hero-actions">
+        <a class="button primary" href="#notes">Go to class notes</a>
+        <a class="button" href="#links">Browse links</a>
+      </div>
+    </div>
+  </header>
 
-    <main>
+  <main class="shell">
+    <section id="links">
+      <div class="section-head">
+        <div><h2>Useful links</h2><p>Websites and resources I use often.</p></div>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <h3><a href="https://canvas.umich.edu/">Canvas</a></h3>
+          <p>Courses, assignments, and class announcements.</p><span class="tag">School</span>
+        </article>
+        <article class="card">
+          <h3><a href="https://wolverineaccess.umich.edu/">Wolverine Access</a></h3>
+          <p>University account and student services.</p><span class="tag">School</span>
+        </article>
+        <article class="card">
+          <h3><a href="https://mail.google.com/">Email</a></h3>
+          <p>Open your email inbox.</p><span class="tag">Daily</span>
+        </article>
+        <article class="card">
+          <h3><a href="https://drive.google.com/">Google Drive</a></h3>
+          <p>Files and documents.</p><span class="tag">Tools</span>
+        </article>
+        <article class="card">
+          <h3><a href="https://github.com/">GitHub</a></h3>
+          <p>Code repositories and projects.</p><span class="tag">Tools</span>
+        </article>
+        <article class="card">
+          <h3><a href="https://www.desmos.com/calculator">Desmos</a></h3>
+          <p>Graphing calculator.</p><span class="tag">School</span>
+        </article>
+      </div>
+    </section>
 
-        <section id="about">
-            <h2>About Me</h2>
-            <p>
-                Hi! I'm an engineering student interested
-                in technology, mathematics, and problem solving.
-            </p>
-        </section>
+    <section id="notes">
+      <div class="section-head">
+        <div><h2>Class notes</h2><p>Choose a course to see its notes and study resources.</p></div>
+      </div>
+      <div class="toolbar">
+        <input id="noteSearch" type="search" placeholder="Search courses and notes..." aria-label="Search class notes">
+        <select id="semesterFilter" aria-label="Filter by semester">
+          <option value="all">All semesters</option>
+          <option value="Fall 2026">Fall 2026</option>
+          <option value="Winter 2027">Winter 2027</option>
+        </select>
+      </div>
+      <div id="courseList">
+        <details class="card course" data-semester="Fall 2026">
+          <summary><span>Course name 1<div class="course-meta">Fall 2026 · Example course</div></span></summary>
+          <div class="notes-list">
+            <a class="note-link" href="#"><span>Lecture 1: Add your note title</span><span class="note-type">PDF</span></a>
+            <a class="note-link" href="#"><span>Exam 1 review</span><span class="note-type">PDF</span></a>
+          </div>
+        </details>
+        <details class="card course" data-semester="Fall 2026">
+          <summary><span>Course name 2<div class="course-meta">Fall 2026 · Example course</div></span></summary>
+          <div class="notes-list">
+            <a class="note-link" href="#"><span>Lecture 1: Add your note title</span><span class="note-type">PDF</span></a>
+          </div>
+        </details>
+        <details class="card course" data-semester="Winter 2027">
+          <summary><span>Course name 3<div class="course-meta">Winter 2027 · Example course</div></span></summary>
+          <div class="notes-list">
+            <a class="note-link" href="#"><span>Lecture 1: Add your note title</span><span class="note-type">PDF</span></a>
+          </div>
+        </details>
+      </div>
+      <p id="noResults" class="empty" hidden>No matching courses or notes.</p>
+    </section>
 
-        <section id="projects">
-            <h2>My Projects</h2>
+    <section id="projects">
+      <div class="section-head"><div><h2>Projects</h2><p>A place to collect things you've built or worked on.</p></div></div>
+      <div class="grid">
+        <article class="card"><h3>Engineering projects</h3><p>Add project descriptions, photos, CAD images, and writeups.</p><span class="tag">Coming soon</span></article>
+        <article class="card"><h3>Data projects</h3><p>Showcase spreadsheets, statistics, and visualizations.</p><span class="tag">Coming soon</span></article>
+        <article class="card"><h3>Other projects</h3><p>Anything else you want to share.</p><span class="tag">Coming soon</span></article>
+      </div>
+    </section>
 
-            <ul>
-                <li>Engineering Projects</li>
-                <li>Programming Projects</li>
-                <li>Personal Data Analysis</li>
-            </ul>
-        </section>
+    <section id="about">
+      <div class="section-head"><div><h2>About</h2><p>A little information about this website.</p></div></div>
+      <article class="card">
+        <h3>Hi, I'm Ryan.</h3>
+        <p>I'm a student interested in engineering, problem solving, running, and data. This website is where I keep useful resources and organize my work.</p>
+      </article>
+    </section>
+  </main>
 
-        <section id="interests">
-            <h2>My Interests</h2>
+  <footer class="shell">Built with GitHub Pages · Last updated whenever I update it.</footer>
 
-            <ul>
-                <li>Running</li>
-                <li>Sports Analytics</li>
-                <li>Rubik's Cubes</li>
-            </ul>
-        </section>
+  <script>
+    const search = document.getElementById("noteSearch");
+    const semester = document.getElementById("semesterFilter");
+    const courses = [...document.querySelectorAll(".course")];
+    const noResults = document.getElementById("noResults");
 
-    </main>
+    function filterCourses() {
+      const term = search.value.trim().toLowerCase();
+      const selectedSemester = semester.value;
+      let visible = 0;
 
-    <footer>
-        <p>© 2026 Your Name</p>
-    </footer>
+      courses.forEach(course => {
+        const matchesText = course.textContent.toLowerCase().includes(term);
+        const matchesSemester = selectedSemester === "all" ||
+          course.dataset.semester === selectedSemester;
+        const show = matchesText && matchesSemester;
+        course.hidden = !show;
+        if (show) visible++;
+      });
 
+      noResults.hidden = visible !== 0;
+    }
+
+    search.addEventListener("input", filterCourses);
+    semester.addEventListener("change", filterCourses);
+  </script>
 </body>
 </html>
