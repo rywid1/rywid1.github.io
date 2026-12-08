@@ -1,237 +1,518 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ryan's Hub</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Dashboard & Class Notes</title>
   <style>
     :root {
-      --bg: #f5f6f8;
+      --bg: #F4F1EA;
       --surface: #ffffff;
-      --text: #20242b;
+      --text: #000000;
       --muted: #687180;
-      --line: #e5e8ed;
-      --accent: #315f9d;
-      --accent-soft: #edf3fb;
+      --line: #00274C;
+      --accent: #70C5E0;
+      --accent-soft: #FFCB05;
       --shadow: 0 8px 28px rgba(25, 35, 50, .055);
     }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
+
+    * {
+      box-sizing: border-box;
       margin: 0;
-      background: var(--bg);
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
       color: var(--text);
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-      line-height: 1.55;
+      padding: 2rem;
+      line-height: 1.5;
     }
-    a { color: inherit; }
-    .shell { width: min(1100px, calc(100% - 40px)); margin: 0 auto; }
-    header { padding: 42px 0 26px; }
-    .topline { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-    .brand { font-weight: 750; font-size: 1.15rem; letter-spacing: -.03em; }
-    nav { display: flex; gap: 8px; flex-wrap: wrap; }
-    nav a {
-      text-decoration: none; color: var(--muted); padding: 8px 12px;
-      border-radius: 9px; font-size: .92rem;
+
+    header {
+      max-width: 1400px;
+      margin: 0 auto 2rem auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid var(--line);
+      padding-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 1rem;
     }
-    nav a:hover { color: var(--text); background: #eaedf2; }
-    .hero { padding: 58px 0 48px; max-width: 760px; }
-    .eyebrow { color: var(--accent); font-size: .78rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
-    h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 1.04; letter-spacing: -.065em; margin: 12px 0 18px; }
-    .hero p { color: var(--muted); font-size: 1.12rem; max-width: 610px; margin: 0; }
-    .hero-actions { display: flex; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
-    .button {
-      display: inline-block; text-decoration: none; border: 1px solid var(--line);
-      background: var(--surface); padding: 10px 15px; border-radius: 10px;
-      font-size: .92rem; font-weight: 650;
+
+    h1 {
+      font-size: 1.8rem;
+      color: var(--line);
     }
-    .button.primary { background: var(--text); color: white; border-color: var(--text); }
-    section { padding: 24px 0 38px; scroll-margin-top: 20px; }
-    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 18px; }
-    h2 { margin: 0; font-size: 1.65rem; letter-spacing: -.04em; }
-    .section-head p { margin: 4px 0 0; color: var(--muted); font-size: .94rem; }
-    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--line); border-radius: 15px;
-      padding: 19px; box-shadow: var(--shadow);
+
+    .controls {
+      display: flex;
+      gap: 0.75rem;
     }
-    .card h3 { margin: 0 0 5px; font-size: 1.02rem; letter-spacing: -.02em; }
-    .card p { color: var(--muted); margin: 0; font-size: .9rem; }
-    .card a { text-decoration: none; }
-    .card a:hover { color: var(--accent); }
-    .tag { display: inline-block; margin-top: 13px; color: var(--accent); background: var(--accent-soft); padding: 4px 8px; border-radius: 7px; font-size: .75rem; font-weight: 700; }
-    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
-    input, select {
-      border: 1px solid var(--line); border-radius: 10px; background: white;
-      padding: 10px 12px; color: var(--text); font: inherit; font-size: .9rem;
+
+    button {
+      background-color: var(--line);
+      color: #ffffff;
+      border: none;
+      padding: 0.6rem 1.1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
     }
-    input { flex: 1; min-width: 210px; }
-    .course { margin-bottom: 14px; overflow: hidden; }
-    .course summary {
-      cursor: pointer; list-style: none; display: flex; align-items: center;
-      justify-content: space-between; gap: 15px; font-weight: 700;
+
+    button:hover {
+      opacity: 0.85;
     }
-    .course summary::-webkit-details-marker { display: none; }
-    .course summary:after { content: "+"; color: var(--muted); font-size: 1.3rem; }
-    .course[open] summary:after { content: "−"; }
-    .course-meta { color: var(--muted); font-size: .83rem; font-weight: 450; margin-top: 3px; }
-    .notes-list { border-top: 1px solid var(--line); margin-top: 15px; padding-top: 10px; display: grid; gap: 7px; }
-    .note-link { display: flex; justify-content: space-between; gap: 15px; padding: 9px 10px; border-radius: 8px; text-decoration: none; font-size: .92rem; }
-    .note-link:hover { background: var(--bg); color: var(--accent); }
-    .note-type { color: var(--muted); font-size: .78rem; white-space: nowrap; }
-    .empty { color: var(--muted); padding: 18px; text-align: center; }
-    footer { border-top: 1px solid var(--line); margin-top: 20px; padding: 25px 0 38px; color: var(--muted); font-size: .85rem; }
-    @media (max-width: 760px) {
-      .topline { align-items: flex-start; flex-direction: column; }
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .hero { padding-top: 42px; }
+
+    button.secondary {
+      background-color: var(--accent-soft);
+      color: var(--line);
     }
-    @media (max-width: 520px) {
-      .shell { width: min(100% - 28px, 1100px); }
-      .grid { grid-template-columns: 1fr; }
-      .section-head { align-items: flex-start; flex-direction: column; }
-      nav { gap: 2px; }
-      nav a { padding: 7px 9px; }
+
+    button.danger {
+      background-color: #d9534f;
+      padding: 0.2rem 0.5rem;
+      font-size: 0.75rem;
+      margin-left: 0.5rem;
+    }
+
+    /* 5-Column Grid */
+    .columns-grid {
+      max-width: 1400px;
+      margin: 0 auto 3rem auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 1100px) {
+      .columns-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .columns-grid { grid-template-columns: 1fr; }
+    }
+
+    .column-card {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      border-top: 5px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .column-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--line);
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .column-title[contenteditable="true"] {
+      background: #fffbeb;
+      outline: 2px dashed var(--accent-soft);
+      padding: 0.25rem;
+    }
+
+    .link-list {
+      list-style: none;
+      flex-grow: 1;
+    }
+
+    .link-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.65rem;
+    }
+
+    .link-item a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+      padding: 0.35rem 0.5rem;
+      border-radius: 6px;
+      display: block;
+      width: 100%;
+      transition: background 0.15s;
+    }
+
+    .link-item a:hover {
+      background-color: var(--bg);
+      color: var(--line);
+    }
+
+    .add-link-form {
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed var(--muted);
+      display: none;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .edit-mode .add-link-form {
+      display: flex;
+    }
+
+    input[type="text"], input[type="url"] {
+      padding: 0.5rem;
+      border: 1px solid var(--muted);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      width: 100%;
+    }
+
+    /* Class Notes Section */
+    .notes-section {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      border-left: 6px solid var(--line);
+    }
+
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .notes-header h2 {
+      color: var(--line);
+    }
+
+    .upload-box {
+      border: 2px dashed var(--accent);
+      background: var(--bg);
+      padding: 1.5rem;
+      text-align: center;
+      border-radius: 10px;
+      margin-bottom: 1.5rem;
+      cursor: pointer;
+    }
+
+    .upload-box:hover {
+      border-color: var(--line);
+    }
+
+    .notes-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 800px) {
+      .notes-layout { grid-template-columns: 1fr; }
+    }
+
+    .notes-list {
+      border-right: 1px solid #e5e7eb;
+      padding-right: 1rem;
+    }
+
+    .note-tab {
+      padding: 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 0.5rem;
+      background: var(--bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 500;
+    }
+
+    .note-tab.active {
+      background: var(--line);
+      color: #ffffff;
+    }
+
+    .note-viewer {
+      background: var(--bg);
+      padding: 1.5rem;
+      border-radius: 8px;
+      min-height: 250px;
+      white-space: pre-wrap;
+      font-family: inherit;
+    }
+
+    .muted-text {
+      color: var(--muted);
+      font-size: 0.9rem;
     }
   </style>
 </head>
 <body>
-  <header class="shell">
-    <div class="topline">
-      <div class="brand">RYWID1 / HOME</div>
-      <nav aria-label="Main navigation">
-        <a href="#links">Links</a>
-        <a href="#notes">Class notes</a>
-        <a href="#projects">Projects</a>
-        <a href="#about">About</a>
-      </nav>
-    </div>
-    <div class="hero">
-      <div class="eyebrow">Personal dashboard</div>
-      <h1>Your corner of the internet.</h1>
-      <p>A home for useful links, class notes, projects, and things I want to keep organized.</p>
-      <div class="hero-actions">
-        <a class="button primary" href="#notes">Go to class notes</a>
-        <a class="button" href="#links">Browse links</a>
-      </div>
+
+  <header>
+    <h1>My Hub &amp; Class Notes</h1>
+    <div class="controls">
+      <button id="toggleEditBtn" onclick="toggleEditMode()">Edit Links</button>
+      <button class="secondary" id="exportBtn" onclick="exportConfig()" style="display:none;">Copy Code to Save Permanently</button>
     </div>
   </header>
 
-  <main class="shell">
-    <section id="links">
-      <div class="section-head">
-        <div><h2>Useful links</h2><p>Websites and resources I use often.</p></div>
-      </div>
-      <div class="grid">
-        <article class="card">
-          <h3><a href="https://canvas.umich.edu/">Canvas</a></h3>
-          <p>Courses, assignments, and class announcements.</p><span class="tag">School</span>
-        </article>
-        <article class="card">
-          <h3><a href="https://wolverineaccess.umich.edu/">Wolverine Access</a></h3>
-          <p>University account and student services.</p><span class="tag">School</span>
-        </article>
-        <article class="card">
-          <h3><a href="https://mail.google.com/">Email</a></h3>
-          <p>Open your email inbox.</p><span class="tag">Daily</span>
-        </article>
-        <article class="card">
-          <h3><a href="https://drive.google.com/">Google Drive</a></h3>
-          <p>Files and documents.</p><span class="tag">Tools</span>
-        </article>
-        <article class="card">
-          <h3><a href="https://github.com/">GitHub</a></h3>
-          <p>Code repositories and projects.</p><span class="tag">Tools</span>
-        </article>
-        <article class="card">
-          <h3><a href="https://www.desmos.com/calculator">Desmos</a></h3>
-          <p>Graphing calculator.</p><span class="tag">School</span>
-        </article>
-      </div>
-    </section>
+  <!-- 5 Columns Container -->
+  <main class="columns-grid" id="columnsContainer"></main>
 
-    <section id="notes">
-      <div class="section-head">
-        <div><h2>Class notes</h2><p>Choose a course to see its notes and study resources.</p></div>
+  <!-- Class Notes Container -->
+  <section class="notes-section">
+    <div class="notes-header">
+      <div>
+        <h2>Class Notes</h2>
+        <p class="muted-text">Upload .txt or .md notes from your computer to read and store them here.</p>
       </div>
-      <div class="toolbar">
-        <input id="noteSearch" type="search" placeholder="Search courses and notes..." aria-label="Search class notes">
-        <select id="semesterFilter" aria-label="Filter by semester">
-          <option value="all">All semesters</option>
-          <option value="Fall 2026">Fall 2026</option>
-          <option value="Winter 2027">Winter 2027</option>
-        </select>
-      </div>
-      <div id="courseList">
-        <details class="card course" data-semester="Fall 2026">
-          <summary><span>Course name 1<div class="course-meta">Fall 2026 · Example course</div></span></summary>
-          <div class="notes-list">
-            <a class="note-link" href="#"><span>Lecture 1: Add your note title</span><span class="note-type">PDF</span></a>
-            <a class="note-link" href="#"><span>Exam 1 review</span><span class="note-type">PDF</span></a>
-          </div>
-        </details>
-        <details class="card course" data-semester="Fall 2026">
-          <summary><span>Course name 2<div class="course-meta">Fall 2026 · Example course</div></span></summary>
-          <div class="notes-list">
-            <a class="note-link" href="#"><span>Lecture 1: Add your note title</span><span class="note-type">PDF</span></a>
-          </div>
-        </details>
-        <details class="card course" data-semester="Winter 2027">
-          <summary><span>Course name 3<div class="course-meta">Winter 2027 · Example course</div></span></summary>
-          <div class="notes-list">
-            <a class="note-link" href="#"><span>Lecture 1: Add your note title</span><span class="note-type">PDF</span></a>
-          </div>
-        </details>
-      </div>
-      <p id="noResults" class="empty" hidden>No matching courses or notes.</p>
-    </section>
+      <label for="fileUpload" style="background: var(--accent); color: var(--line); padding: 0.6rem 1.1rem; border-radius: 8px; font-weight: 700; cursor: pointer;">
+        + Upload Note File
+      </label>
+      <input type="file" id="fileUpload" accept=".txt,.md,.csv,.json" multiple style="display:none;" onchange="handleFileUpload(event)" />
+    </div>
 
-    <section id="projects">
-      <div class="section-head"><div><h2>Projects</h2><p>A place to collect things you've built or worked on.</p></div></div>
-      <div class="grid">
-        <article class="card"><h3>Engineering projects</h3><p>Add project descriptions, photos, CAD images, and writeups.</p><span class="tag">Coming soon</span></article>
-        <article class="card"><h3>Data projects</h3><p>Showcase spreadsheets, statistics, and visualizations.</p><span class="tag">Coming soon</span></article>
-        <article class="card"><h3>Other projects</h3><p>Anything else you want to share.</p><span class="tag">Coming soon</span></article>
-      </div>
-    </section>
-
-    <section id="about">
-      <div class="section-head"><div><h2>About</h2><p>A little information about this website.</p></div></div>
-      <article class="card">
-        <h3>Hi, I'm Ryan.</h3>
-        <p>I'm a student interested in engineering, problem solving, running, and data. This website is where I keep useful resources and organize my work.</p>
-      </article>
-    </section>
-  </main>
-
-  <footer class="shell">Built with GitHub Pages · Last updated whenever I update it.</footer>
+    <div class="notes-layout">
+      <div class="notes-list" id="notesList"></div>
+      <div class="note-viewer" id="noteViewer">Select or upload a note file on the left to view it here.</div>
+    </div>
+  </section>
 
   <script>
-    const search = document.getElementById("noteSearch");
-    const semester = document.getElementById("semesterFilter");
-    const courses = [...document.querySelectorAll(".course")];
-    const noResults = document.getElementById("noResults");
+    // ==========================================
+    // DEFAULT DATA (Replace this block when exporting)
+    // ==========================================
+    const DEFAULT_DATA = [
+      {
+        title: "Classes",
+        links: [
+          { name: "Canvas / LMS", url: "https://canvas.instructure.com" },
+          { name: "University Email", url: "https://mail.google.com" }
+        ]
+      },
+      {
+        title: "Study Tools",
+        links: [
+          { name: "Quizlet", url: "https://quizlet.com" },
+          { name: "Google Scholar", url: "https://scholar.google.com" }
+        ]
+      },
+      {
+        title: "Productivity",
+        links: [
+          { name: "Google Drive", url: "https://drive.google.com" },
+          { name: "Notion", url: "https://notion.so" }
+        ]
+      },
+      {
+        title: "Resources",
+        links: [
+          { name: "Library Portal", url: "https://www.worldcat.org" },
+          { name: "Citation Generator", url: "https://www.mybib.com" }
+        ]
+      },
+      {
+        title: "Personal",
+        links: [
+          { name: "YouTube", url: "https://youtube.com" },
+          { name: "GitHub", url: "https://github.com" }
+        ]
+      }
+    ];
+    // ==========================================
 
-    function filterCourses() {
-      const term = search.value.trim().toLowerCase();
-      const selectedSemester = semester.value;
-      let visible = 0;
+    let columnsData = JSON.parse(localStorage.getItem("myDashboardLinks")) || DEFAULT_DATA;
+    let notesData = JSON.parse(localStorage.getItem("myClassNotes")) || [
+      { name: "Welcome_Note.txt", content: "Welcome! Click '+ Upload Note File' above to add your own .txt or .md class notes.\n\nNotes uploaded here save automatically in your browser." }
+    ];
+    let isEditMode = false;
+    let activeNoteIndex = 0;
 
-      courses.forEach(course => {
-        const matchesText = course.textContent.toLowerCase().includes(term);
-        const matchesSemester = selectedSemester === "all" ||
-          course.dataset.semester === selectedSemester;
-        const show = matchesText && matchesSemester;
-        course.hidden = !show;
-        if (show) visible++;
-      });
-
-      noResults.hidden = visible !== 0;
+    function saveLinks() {
+      localStorage.setItem("myDashboardLinks", JSON.stringify(columnsData));
     }
 
-    search.addEventListener("input", filterCourses);
-    semester.addEventListener("change", filterCourses);
+    function saveNotes() {
+      localStorage.setItem("myClassNotes", JSON.stringify(notesData));
+    }
+
+    function renderColumns() {
+      const container = document.getElementById("columnsContainer");
+      container.innerHTML = "";
+      if (isEditMode) {
+        container.classList.add("edit-mode");
+      } else {
+        container.classList.remove("edit-mode");
+      }
+
+      columnsData.forEach((col, colIndex) => {
+        const card = document.createElement("div");
+        card.className = "column-card";
+
+        const title = document.createElement("div");
+        title.className = "column-title";
+        title.textContent = col.title;
+        if (isEditMode) {
+          title.contentEditable = "true";
+          title.onblur = (e) => {
+            columnsData[colIndex].title = e.target.textContent.trim() || "Untitled";
+            saveLinks();
+          };
+        }
+        card.appendChild(title);
+
+        const ul = document.createElement("ul");
+        ul.className = "link-list";
+
+        col.links.forEach((link, linkIndex) => {
+          const li = document.createElement("li");
+          li.className = "link-item";
+
+          const a = document.createElement("a");
+          a.href = link.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = link.name;
+          li.appendChild(a);
+
+          if (isEditMode) {
+            const delBtn = document.createElement("button");
+            delBtn.className = "danger";
+            delBtn.textContent = "X";
+            delBtn.onclick = () => {
+              columnsData[colIndex].links.splice(linkIndex, 1);
+              saveLinks();
+              renderColumns();
+            };
+            li.appendChild(delBtn);
+          }
+
+          ul.appendChild(li);
+        });
+
+        card.appendChild(ul);
+
+        // Add Link Form (Visible in Edit Mode)
+        const form = document.createElement("div");
+        form.className = "add-link-form";
+        form.innerHTML = `
+          <input type="text" id="name-${colIndex}" placeholder="Link Name (e.g. Syllabus)" />
+          <input type="url" id="url-${colIndex}" placeholder="https://..." />
+          <button onclick="addLink(${colIndex})">+ Add Link</button>
+        `;
+        card.appendChild(form);
+
+        container.appendChild(card);
+      });
+    }
+
+    function addLink(colIndex) {
+      const nameInput = document.getElementById(`name-${colIndex}`);
+      const urlInput = document.getElementById(`url-${colIndex}`);
+      const name = nameInput.value.trim();
+      let url = urlInput.value.trim();
+
+      if (!name || !url) {
+        alert("Please enter both a name and a URL.");
+        return;
+      }
+      if (!url.startsWith("http://") && !url.startsWith("https://")) {
+        url = "https://" + url;
+      }
+
+      columnsData[colIndex].links.push({ name, url });
+      saveLinks();
+      renderColumns();
+    }
+
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      const btn = document.getElementById("toggleEditBtn");
+      const exportBtn = document.getElementById("exportBtn");
+      btn.textContent = isEditMode ? "Done Editing" : "Edit Links";
+      exportBtn.style.display = isEditMode ? "inline-block" : "none";
+      renderColumns();
+    }
+
+    function exportConfig() {
+      const codeSnippet = `const DEFAULT_DATA = ${JSON.stringify(columnsData, null, 2)};`;
+      navigator.clipboard.writeText(codeSnippet).then(() => {
+        alert("Copied! To make these links permanent across all devices, open index.html on GitHub and replace the DEFAULT_DATA section with what you just copied.");
+      });
+    }
+
+    // Class Notes Logic
+    function renderNotes() {
+      const list = document.getElementById("notesList");
+      const viewer = document.getElementById("noteViewer");
+      list.innerHTML = "";
+
+      if (notesData.length === 0) {
+        list.innerHTML = `<p class="muted-text">No notes uploaded yet.</p>`;
+        viewer.textContent = "Upload a .txt or .md file to read it here.";
+        return;
+      }
+
+      notesData.forEach((note, index) => {
+        const tab = document.createElement("div");
+        tab.className = `note-tab ${index === activeNoteIndex ? "active" : ""}`;
+        
+        const titleSpan = document.createElement("span");
+        titleSpan.textContent = note.name;
+        titleSpan.onclick = () => {
+          activeNoteIndex = index;
+          renderNotes();
+        };
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "danger";
+        delBtn.textContent = "X";
+        delBtn.onclick = (e) => {
+          e.stopPropagation();
+          notesData.splice(index, 1);
+          activeNoteIndex = 0;
+          saveNotes();
+          renderNotes();
+        };
+
+        tab.appendChild(titleSpan);
+        tab.appendChild(delBtn);
+        list.appendChild(tab);
+      });
+
+      if (notesData[activeNoteIndex]) {
+        viewer.textContent = notesData[activeNoteIndex].content;
+      }
+    }
+
+    function handleFileUpload(event) {
+      const files = event.target.files;
+      for (let file of files) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          notesData.unshift({
+            name: file.name,
+            content: e.target.result
+          });
+          activeNoteIndex = 0;
+          saveNotes();
+          renderNotes();
+        };
+        reader.readAsText(file);
+      }
+    }
+
+    // Initialize
+    renderColumns();
+    renderNotes();
   </script>
 </body>
 </html>
