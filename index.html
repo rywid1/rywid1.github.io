@@ -26,7 +26,8 @@
     }
 
     body {
-      background: linear-gradient(rgba(244, 241, 234, 0.25), rgba(244, 241, 234, 0.25)), url('background.jpg') no-repeat center center fixed;
+      background: linear-gradient(rgba(244, 241, 234, 0.35), rgba(244, 241, 234, 0.35)),
+                  url('./background.jpg') no-repeat center center fixed;
       background-size: cover;
       color: var(--text);
       padding: 2rem;
@@ -41,8 +42,6 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 3px solid var(--line);
-      padding-bottom: 1rem;
       flex-wrap: wrap;
       gap: 1rem;
       backdrop-filter: blur(12px);
@@ -78,12 +77,10 @@
       border-radius: 8px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s ease;
     }
 
     button:hover {
       opacity: 0.9;
-      transform: translateY(-1px);
     }
 
     button.edit-toggle {
@@ -181,7 +178,6 @@
       border-radius: 6px;
       display: block;
       width: 100%;
-      
     }
 
     .link-item a:hover {
@@ -211,7 +207,7 @@
       width: 100%;
     }
 
-    /* Class Notes Section with Frosted Glass */
+    /* Class Notes Section with Folders & PDFs */
     .notes-section {
       max-width: 1400px;
       margin: 0 auto 3rem auto;
@@ -229,7 +225,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.25rem;
       flex-wrap: wrap;
       gap: 1rem;
     }
@@ -239,6 +235,12 @@
       display: flex;
       align-items: center;
       gap: 0.5rem;
+    }
+
+    .notes-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
     }
 
     .upload-btn {
@@ -253,14 +255,53 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.2s ease;
       line-height: 1;
       box-shadow: 0 2px 8px rgba(255, 203, 5, 0.3);
     }
 
     .upload-btn:hover {
-      transform: scale(1.08);
       opacity: 0.9;
+    }
+
+    /* Folder Bar */
+    .folder-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(0, 39, 76, 0.15);
+    }
+
+    .folder-pill {
+      background: rgba(255, 255, 255, 0.55);
+      color: var(--line);
+      padding: 0.45rem 0.9rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      border: 1px solid rgba(0, 39, 76, 0.15);
+    }
+
+    .folder-pill.active {
+      background: var(--line);
+      color: #ffffff;
+    }
+
+    .folder-pill .del-folder {
+      font-size: 0.75rem;
+      margin-left: 0.3rem;
+      opacity: 0.75;
+    }
+
+    .folder-pill .del-folder:hover {
+      opacity: 1;
+      color: #ff6b6b;
     }
 
     .notes-layout {
@@ -276,6 +317,8 @@
     .notes-list {
       border-right: 1px solid rgba(0, 39, 76, 0.15);
       padding-right: 1rem;
+      max-height: 600px;
+      overflow-y: auto;
     }
 
     .note-tab {
@@ -283,12 +326,18 @@
       border-radius: 8px;
       cursor: pointer;
       margin-bottom: 0.5rem;
-      background: rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.45);
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-weight: 600;
-      transition: background 0.15s;
+      gap: 0.5rem;
+    }
+
+    .note-tab span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .note-tab.active {
@@ -297,14 +346,26 @@
     }
 
     .note-viewer {
-      background: rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.55);
       backdrop-filter: blur(8px);
-      padding: 1.5rem;
+      padding: 1rem;
       border-radius: 8px;
-      min-height: 250px;
-      white-space: pre-wrap;
-      font-family: inherit;
+      min-height: 550px;
       border: 1px solid rgba(255, 255, 255, 0.3);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pdf-frame {
+      width: 100%;
+      height: 600px;
+      border: none;
+      border-radius: 6px;
+    }
+
+    .text-content {
+      white-space: pre-wrap;
+      padding: 0.5rem;
     }
 
     .muted-text {
@@ -340,15 +401,23 @@
     <div class="notes-header">
       <div>
         <h2>Class Notes 🐼</h2>
-        <p class="muted-text">Click + to upload .txt or .md notes from your computer.</p>
+        <p class="muted-text">Select a folder, then click + to upload PDFs (or .txt / .md files).</p>
       </div>
-      <label for="fileUpload" class="upload-btn" title="Upload Note File">+</label>
-      <input type="file" id="fileUpload" accept=".txt,.md,.csv,.json" multiple style="display:none;" onchange="handleFileUpload(event)" />
+      <div class="notes-actions">
+        <button class="secondary" onclick="createFolder()">+ New Folder</button>
+        <label for="fileUpload" class="upload-btn" title="Upload PDF or Note File">+</label>
+        <input type="file" id="fileUpload" accept=".pdf,.txt,.md,.csv,.json" multiple style="display:none;" onchange="handleFileUpload(event)" />
+      </div>
     </div>
+
+    <!-- Folder Tabs -->
+    <div class="folder-bar" id="folderBar"></div>
 
     <div class="notes-layout">
       <div class="notes-list" id="notesList"></div>
-      <div class="note-viewer" id="noteViewer">Select or upload a note file on the left to view it here.</div>
+      <div class="note-viewer" id="noteViewer">
+        <p class="muted-text" style="padding: 1rem;">Select or upload a PDF on the left to view it here.</p>
+      </div>
     </div>
   </section>
 
@@ -394,18 +463,10 @@
     ];
 
     let columnsData = JSON.parse(localStorage.getItem("myDashboardLinks")) || DEFAULT_DATA;
-    let notesData = JSON.parse(localStorage.getItem("myClassNotes")) || [
-      { name: "Welcome_Note.txt", content: "Welcome! Click '+' above to add your own .txt or .md class notes.\n\nNotes uploaded here save automatically in your browser." }
-    ];
     let isEditMode = false;
-    let activeNoteIndex = 0;
 
     function saveLinks() {
       localStorage.setItem("myDashboardLinks", JSON.stringify(columnsData));
-    }
-
-    function saveNotes() {
-      localStorage.setItem("myClassNotes", JSON.stringify(notesData));
     }
 
     function renderColumns() {
@@ -512,68 +573,221 @@
       });
     }
 
-    function renderNotes() {
+    // ==========================================
+    // FOLDERS & PDF STORAGE (IndexedDB)
+    // ==========================================
+    let folders = JSON.parse(localStorage.getItem("myNoteFolders")) || ["General"];
+    let activeFolder = folders[0];
+    let activeFileId = null;
+    let currentObjectUrl = null;
+    let db;
+
+    const request = indexedDB.open("RyanClassNotesDB", 1);
+    request.onupgradeneeded = (e) => {
+      db = e.target.result;
+      if (!db.objectStoreNames.contains("files")) {
+        db.createObjectStore("files", { keyPath: "id", autoIncrement: true });
+      }
+    };
+    request.onsuccess = (e) => {
+      db = e.target.result;
+      renderFolders();
+      loadFolderFiles();
+    };
+
+    function saveFolders() {
+      localStorage.setItem("myNoteFolders", JSON.stringify(folders));
+    }
+
+    function createFolder() {
+      const name = prompt("Enter new folder name (e.g., EECS 280, Biology, Syllabus):");
+      if (!name) return;
+      const cleanName = name.trim();
+      if (!cleanName) return;
+      if (folders.includes(cleanName)) {
+        alert("That folder already exists!");
+        return;
+      }
+      folders.push(cleanName);
+      activeFolder = cleanName;
+      activeFileId = null;
+      saveFolders();
+      renderFolders();
+      loadFolderFiles();
+    }
+
+    function deleteFolder(folderName, event) {
+      event.stopPropagation();
+      if (folders.length === 1) {
+        alert("You must keep at least one folder.");
+        return;
+      }
+      if (!confirm(`Delete folder "${folderName}" and all PDFs inside it?`)) return;
+
+      // Delete files inside this folder from IndexedDB
+      const tx = db.transaction("files", "readwrite");
+      const store = tx.objectStore("files");
+      store.getAll().onsuccess = (e) => {
+        const allFiles = e.target.result;
+        allFiles.forEach((f) => {
+          if (f.folder === folderName) store.delete(f.id);
+        });
+      };
+
+      folders = folders.filter((f) => f !== folderName);
+      if (activeFolder === folderName) {
+        activeFolder = folders[0];
+        activeFileId = null;
+      }
+      saveFolders();
+      renderFolders();
+      loadFolderFiles();
+    }
+
+    function renderFolders() {
+      const bar = document.getElementById("folderBar");
+      bar.innerHTML = "";
+
+      folders.forEach((folder) => {
+        const pill = document.createElement("div");
+        pill.className = `folder-pill ${folder === activeFolder ? "active" : ""}`;
+        pill.onclick = () => {
+          activeFolder = folder;
+          activeFileId = null;
+          renderFolders();
+          loadFolderFiles();
+        };
+
+        const label = document.createElement("span");
+        label.textContent = `📁 ${folder}`;
+        pill.appendChild(label);
+
+        if (folders.length > 1) {
+          const del = document.createElement("span");
+          del.className = "del-folder";
+          del.textContent = "✕";
+          del.title = "Delete folder";
+          del.onclick = (e) => deleteFolder(folder, e);
+          pill.appendChild(del);
+        }
+
+        bar.appendChild(pill);
+      });
+    }
+
+    function handleFileUpload(event) {
+      const uploadedFiles = Array.from(event.target.files);
+      if (!uploadedFiles.length || !db) return;
+
+      const tx = db.transaction("files", "readwrite");
+      const store = tx.objectStore("files");
+
+      uploadedFiles.forEach((file) => {
+        const record = {
+          name: file.name,
+          type: file.type,
+          folder: activeFolder,
+          blob: file,
+          uploadedAt: Date.now()
+        };
+        const addReq = store.add(record);
+        addReq.onsuccess = (e) => {
+          activeFileId = e.target.result;
+        };
+      });
+
+      tx.oncomplete = () => {
+        event.target.value = "";
+        loadFolderFiles();
+      };
+    }
+
+    function loadFolderFiles() {
+      if (!db) return;
       const list = document.getElementById("notesList");
       const viewer = document.getElementById("noteViewer");
       list.innerHTML = "";
 
-      if (notesData.length === 0) {
-        list.innerHTML = `<p class="muted-text">No notes uploaded yet.</p>`;
-        viewer.textContent = "Click '+' to upload a .txt or .md file to read it here.";
-        return;
+      const tx = db.transaction("files", "readonly");
+      const store = tx.objectStore("files");
+      store.getAll().onsuccess = (e) => {
+        const folderFiles = e.target.result
+          .filter((f) => f.folder === activeFolder)
+          .sort((a, b) => b.uploadedAt - a.uploadedAt);
+
+        if (folderFiles.length === 0) {
+          list.innerHTML = `<p class="muted-text">No files in "${activeFolder}" yet.</p>`;
+          viewer.innerHTML = `<p class="muted-text" style="padding: 1rem;">Click <strong>+</strong> in the top right to upload PDFs into <strong>${activeFolder}</strong>.</p>`;
+          return;
+        }
+
+        if (!activeFileId || !folderFiles.some((f) => f.id === activeFileId)) {
+          activeFileId = folderFiles[0].id;
+        }
+
+        folderFiles.forEach((file) => {
+          const tab = document.createElement("div");
+          tab.className = `note-tab ${file.id === activeFileId ? "active" : ""}`;
+          tab.onclick = () => {
+            activeFileId = file.id;
+            loadFolderFiles();
+          };
+
+          const icon = file.name.toLowerCase().endsWith(".pdf") ? "📄" : "📝";
+          const titleSpan = document.createElement("span");
+          titleSpan.textContent = `${icon} ${file.name}`;
+          titleSpan.title = file.name;
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "danger";
+          delBtn.textContent = "X";
+          delBtn.onclick = (ev) => {
+            ev.stopPropagation();
+            deleteFile(file.id);
+          };
+
+          tab.appendChild(titleSpan);
+          tab.appendChild(delBtn);
+          list.appendChild(tab);
+        });
+
+        const selectedFile = folderFiles.find((f) => f.id === activeFileId);
+        renderFileViewer(selectedFile);
+      };
+    }
+
+    function renderFileViewer(file) {
+      const viewer = document.getElementById("noteViewer");
+      if (currentObjectUrl) {
+        URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = null;
       }
 
-      notesData.forEach((note, index) => {
-        const tab = document.createElement("div");
-        tab.className = `note-tab ${index === activeNoteIndex ? "active" : ""}`;
-        
-        const titleSpan = document.createElement("span");
-        titleSpan.textContent = note.name;
-        titleSpan.onclick = () => {
-          activeNoteIndex = index;
-          renderNotes();
+      if (!file) return;
+
+      if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+        currentObjectUrl = URL.createObjectURL(file.blob);
+        viewer.innerHTML = `<iframe class="pdf-frame" src="${currentObjectUrl}"></iframe>`;
+      } else {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          viewer.innerHTML = `<div class="text-content"></div>`;
+          viewer.querySelector(".text-content").textContent = e.target.result;
         };
-
-        const delBtn = document.createElement("button");
-        delBtn.className = "danger";
-        delBtn.textContent = "X";
-        delBtn.onclick = (e) => {
-          e.stopPropagation();
-          notesData.splice(index, 1);
-          activeNoteIndex = 0;
-          saveNotes();
-          renderNotes();
-        };
-
-        tab.appendChild(titleSpan);
-        tab.appendChild(delBtn);
-        list.appendChild(tab);
-      });
-
-      if (notesData[activeNoteIndex]) {
-        viewer.textContent = notesData[activeNoteIndex].content;
+        reader.readAsText(file.blob);
       }
     }
 
-    function handleFileUpload(event) {
-      const files = event.target.files;
-      for (let file of files) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          notesData.unshift({
-            name: file.name,
-            content: e.target.result
-          });
-          activeNoteIndex = 0;
-          saveNotes();
-          renderNotes();
-        };
-        reader.readAsText(file);
-      }
+    function deleteFile(id) {
+      const tx = db.transaction("files", "readwrite");
+      tx.objectStore("files").delete(id);
+      tx.oncomplete = () => {
+        if (activeFileId === id) activeFileId = null;
+        loadFolderFiles();
+      };
     }
 
     renderColumns();
-    renderNotes();
   </script>
 </body>
 </html>
