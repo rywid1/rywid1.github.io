@@ -7,14 +7,12 @@
   <link href="https://fonts.cdnfonts.com/css/computer-modern-serif" rel="stylesheet">
   <style>
     :root {
-      --bg-overlay: rgba(244, 241, 234, 0.15);
       --glass-surface: rgba(255, 255, 255, 0.65);
       --glass-surface-hover: rgba(255, 255, 255, 0.8);
       --text: #000000;
       --muted: #4A5568;
       --line: #00274C;
       --accent: #FFCB05;
-      --accent-soft: #FFCB05;
       --shadow: 0 8px 32px 0 rgba(0, 39, 76, 0.15);
       --border-glass: 1px solid rgba(255, 255, 255, 0.45);
     }
@@ -61,7 +59,6 @@
       display: flex;
       align-items: center;
       gap: 0.6rem;
-      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.6);
     }
 
     .controls {
@@ -80,10 +77,6 @@
       cursor: pointer;
     }
 
-    button:hover {
-      opacity: 0.9;
-    }
-
     button.edit-toggle {
       width: 38px;
       height: 38px;
@@ -96,9 +89,8 @@
     }
 
     button.secondary {
-      background-color: var(--accent-soft);
+      background-color: var(--accent);
       color: var(--line);
-      box-shadow: 0 2px 8px rgba(255, 203, 5, 0.3);
     }
 
     button.danger {
@@ -237,6 +229,12 @@
       gap: 0.5rem;
     }
 
+    .notes-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
     .upload-btn {
       background: var(--accent);
       color: var(--line);
@@ -250,12 +248,6 @@
       align-items: center;
       justify-content: center;
       line-height: 1;
-      text-decoration: none;
-      box-shadow: 0 2px 8px rgba(255, 203, 5, 0.3);
-    }
-
-    .upload-btn:hover {
-      opacity: 0.9;
     }
 
     .folder-bar {
@@ -287,6 +279,12 @@
       color: #ffffff;
     }
 
+    .folder-pill .del-folder {
+      font-size: 0.75rem;
+      margin-left: 0.3rem;
+      opacity: 0.75;
+    }
+
     .notes-layout {
       display: grid;
       grid-template-columns: 300px 1fr;
@@ -300,7 +298,7 @@
     .notes-list {
       border-right: 1px solid rgba(0, 39, 76, 0.15);
       padding-right: 1rem;
-      max-height: 650px;
+      max-height: 600px;
       overflow-y: auto;
     }
 
@@ -334,7 +332,7 @@
       backdrop-filter: blur(8px);
       padding: 1rem;
       border-radius: 8px;
-      min-height: 600px;
+      min-height: 550px;
       border: 1px solid rgba(255, 255, 255, 0.3);
       display: flex;
       flex-direction: column;
@@ -342,9 +340,14 @@
 
     .pdf-frame {
       width: 100%;
-      height: 620px;
+      height: 600px;
       border: none;
       border-radius: 6px;
+    }
+
+    .text-content {
+      white-space: pre-wrap;
+      padding: 0.5rem;
     }
 
     .muted-text {
@@ -379,19 +382,21 @@
     <div class="notes-header">
       <div>
         <h2>Class Notes 🐼</h2>
-        <p class="muted-text">Synced directly from your GitHub <code>notes/</code> folder. Click + to upload new PDFs to GitHub.</p>
+        <p class="muted-text">Select a folder, then click + to upload PDFs from your computer.</p>
       </div>
-      <a id="githubUploadLink" href="https://github.com/rywid1/rywid1.github.io/tree/main/notes" target="_blank" rel="noopener noreferrer" class="upload-btn" title="Upload PDFs to GitHub Repository">+</a>
+      <div class="notes-actions">
+        <button class="secondary" onclick="createFolder()">+ New Folder</button>
+        <label for="fileUpload" class="upload-btn" title="Upload PDF or Note File">+</label>
+        <input type="file" id="fileUpload" accept=".pdf,.txt,.md" multiple style="display:none;" onchange="handleFileUpload(event)" />
+      </div>
     </div>
 
-    <div class="folder-bar" id="folderBar">
-      <span class="muted-text">Loading folders from GitHub...</span>
-    </div>
+    <div class="folder-bar" id="folderBar"></div>
 
     <div class="notes-layout">
       <div class="notes-list" id="notesList"></div>
       <div class="note-viewer" id="noteViewer">
-        <p class="muted-text" style="padding: 1rem;">Select a PDF on the left to view it here.</p>
+        <p class="muted-text" style="padding: 1rem;">Select or upload a PDF on the left to view it here.</p>
       </div>
     </div>
   </section>
@@ -399,10 +404,6 @@
   <div class="panda-corner">🐼</div>
 
   <script>
-    const GITHUB_USER = "rywid1";
-    const GITHUB_REPO = "rywid1.github.io";
-    const NOTES_ROOT = "notes";
-
     const DEFAULT_DATA = [
       {
         title: "Classes",
@@ -441,21 +442,12 @@
       }
     ];
 
-    function loadSavedLinks() {
-      try {
-        const raw = localStorage.getItem("myDashboardLinks");
-        if (!raw) return DEFAULT_DATA;
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0 && Array.isArray(parsed[0].links)) {
-          return parsed;
-        }
-      } catch (e) {
-        console.warn("Resetting invalid saved links:", e);
-      }
-      return DEFAULT_DATA;
-    }
+    let columnsData = DEFAULT_DATA;
+    try {
+      const saved = JSON.parse(localStorage.getItem("myDashboardLinks"));
+      if (Array.isArray(saved) && saved.length > 0) columnsData = saved;
+    } catch (e) {}
 
-    let columnsData = loadSavedLinks();
     let isEditMode = false;
 
     function saveLinks() {
@@ -465,11 +457,7 @@
     function renderColumns() {
       const container = document.getElementById("columnsContainer");
       container.innerHTML = "";
-      if (isEditMode) {
-        container.classList.add("edit-mode");
-      } else {
-        container.classList.remove("edit-mode");
-      }
+      container.classList.toggle("edit-mode", isEditMode);
 
       columnsData.forEach((col, colIndex) => {
         const card = document.createElement("div");
@@ -522,4 +510,220 @@
         form.className = "add-link-form";
         form.innerHTML = `
           <input type="text" id="name-${colIndex}" placeholder="Link Name" />
-          <input type="url" id="url-${colIndex}" placeholder
+          <input type="url" id="url-${colIndex}" placeholder="https://..." />
+          <button onclick="addLink(${colIndex})">+ Add Link</button>
+        `;
+        card.appendChild(form);
+
+        container.appendChild(card);
+      });
+    }
+
+    function addLink(colIndex) {
+      const name = document.getElementById(`name-${colIndex}`).value.trim();
+      let url = document.getElementById(`url-${colIndex}`).value.trim();
+      if (!name || !url) return alert("Please enter both a name and a URL.");
+      if (!url.startsWith("http://") && !url.startsWith("https://")) url = "https://" + url;
+
+      columnsData[colIndex].links.push({ name, url });
+      saveLinks();
+      renderColumns();
+    }
+
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      document.getElementById("toggleEditBtn").textContent = isEditMode ? "✓" : "?";
+      document.getElementById("exportBtn").style.display = isEditMode ? "inline-block" : "none";
+      renderColumns();
+    }
+
+    function exportConfig() {
+      const codeSnippet = `const DEFAULT_DATA = ${JSON.stringify(columnsData, null, 2)};`;
+      navigator.clipboard.writeText(codeSnippet).then(() => {
+        alert("Copied! Paste this over DEFAULT_DATA in index.html on GitHub to save permanently.");
+      });
+    }
+
+    // Simple Browser Storage for Folders & PDFs
+    let folders = JSON.parse(localStorage.getItem("myNoteFolders")) || ["General"];
+    let activeFolder = folders[0];
+    let activeFileId = null;
+    let currentObjectUrl = null;
+    let db;
+
+    const request = indexedDB.open("RyanClassNotesDB", 1);
+    request.onupgradeneeded = (e) => {
+      db = e.target.result;
+      if (!db.objectStoreNames.contains("files")) {
+        db.createObjectStore("files", { keyPath: "id", autoIncrement: true });
+      }
+    };
+    request.onsuccess = (e) => {
+      db = e.target.result;
+      renderFolders();
+      loadFolderFiles();
+    };
+
+    function saveFolders() {
+      localStorage.setItem("myNoteFolders", JSON.stringify(folders));
+    }
+
+    function createFolder() {
+      const name = prompt("Enter new folder name:");
+      if (!name || !name.trim()) return;
+      const cleanName = name.trim();
+      if (folders.includes(cleanName)) return alert("That folder already exists!");
+      folders.push(cleanName);
+      activeFolder = cleanName;
+      activeFileId = null;
+      saveFolders();
+      renderFolders();
+      loadFolderFiles();
+    }
+
+    function deleteFolder(folderName, event) {
+      event.stopPropagation();
+      if (folders.length === 1) return alert("You must keep at least one folder.");
+      if (!confirm(`Delete folder "${folderName}" and all files inside it?`)) return;
+
+      const tx = db.transaction("files", "readwrite");
+      const store = tx.objectStore("files");
+      store.getAll().onsuccess = (e) => {
+        e.target.result.forEach((f) => {
+          if (f.folder === folderName) store.delete(f.id);
+        });
+      };
+
+      folders = folders.filter((f) => f !== folderName);
+      if (activeFolder === folderName) {
+        activeFolder = folders[0];
+        activeFileId = null;
+      }
+      saveFolders();
+      renderFolders();
+      loadFolderFiles();
+    }
+
+    function renderFolders() {
+      const bar = document.getElementById("folderBar");
+      bar.innerHTML = "";
+      folders.forEach((folder) => {
+        const pill = document.createElement("div");
+        pill.className = `folder-pill ${folder === activeFolder ? "active" : ""}`;
+        pill.onclick = () => {
+          activeFolder = folder;
+          activeFileId = null;
+          renderFolders();
+          loadFolderFiles();
+        };
+
+        const label = document.createElement("span");
+        label.textContent = `📁 ${folder}`;
+        pill.appendChild(label);
+
+        if (folders.length > 1) {
+          const del = document.createElement("span");
+          del.className = "del-folder";
+          del.textContent = "✕";
+          del.onclick = (e) => deleteFolder(folder, e);
+          pill.appendChild(del);
+        }
+        bar.appendChild(pill);
+      });
+    }
+
+    function handleFileUpload(event) {
+      const uploadedFiles = Array.from(event.target.files);
+      if (!uploadedFiles.length || !db) return;
+
+      const tx = db.transaction("files", "readwrite");
+      const store = tx.objectStore("files");
+      uploadedFiles.forEach((file) => {
+        const addReq = store.add({
+          name: file.name,
+          type: file.type,
+          folder: activeFolder,
+          blob: file,
+          uploadedAt: Date.now()
+        });
+        addReq.onsuccess = (e) => { activeFileId = e.target.result; };
+      });
+
+      tx.oncomplete = () => {
+        event.target.value = "";
+        loadFolderFiles();
+      };
+    }
+
+    function loadFolderFiles() {
+      if (!db) return;
+      const list = document.getElementById("notesList");
+      const viewer = document.getElementById("noteViewer");
+      list.innerHTML = "";
+
+      const tx = db.transaction("files", "readonly");
+      tx.objectStore("files").getAll().onsuccess = (e) => {
+        const folderFiles = e.target.result
+          .filter((f) => f.folder === activeFolder)
+          .sort((a, b) => b.uploadedAt - a.uploadedAt);
+
+        if (folderFiles.length === 0) {
+          list.innerHTML = `<p class="muted-text">No files in "${activeFolder}" yet.</p>`;
+          viewer.innerHTML = `<p class="muted-text" style="padding: 1rem;">Click <strong>+</strong> above to upload PDFs into <strong>${activeFolder}</strong>.</p>`;
+          return;
+        }
+
+        if (!activeFileId || !folderFiles.some((f) => f.id === activeFileId)) {
+          activeFileId = folderFiles[0].id;
+        }
+
+        folderFiles.forEach((file) => {
+          const tab = document.createElement("div");
+          tab.className = `note-tab ${file.id === activeFileId ? "active" : ""}`;
+          tab.onclick = () => {
+            activeFileId = file.id;
+            loadFolderFiles();
+          };
+
+          const titleSpan = document.createElement("span");
+          titleSpan.textContent = `📄 ${file.name}`;
+          tab.appendChild(titleSpan);
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "danger";
+          delBtn.textContent = "X";
+          delBtn.onclick = (ev) => {
+            ev.stopPropagation();
+            const delTx = db.transaction("files", "readwrite");
+            delTx.objectStore("files").delete(file.id);
+            delTx.oncomplete = () => {
+              if (activeFileId === file.id) activeFileId = null;
+              loadFolderFiles();
+            };
+          };
+          tab.appendChild(delBtn);
+          list.appendChild(tab);
+        });
+
+        const selectedFile = folderFiles.find((f) => f.id === activeFileId);
+        if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+        if (selectedFile) {
+          if (selectedFile.type === "application/pdf" || selectedFile.name.toLowerCase().endsWith(".pdf")) {
+            currentObjectUrl = URL.createObjectURL(selectedFile.blob);
+            viewer.innerHTML = `<iframe class="pdf-frame" src="${currentObjectUrl}"></iframe>`;
+          } else {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              viewer.innerHTML = `<div class="text-content"></div>`;
+              viewer.querySelector(".text-content").textContent = ev.target.result;
+            };
+            reader.readAsText(selectedFile.blob);
+          }
+        }
+      };
+    }
+
+    renderColumns();
+  </script>
+</body>
+</html>
