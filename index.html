@@ -104,7 +104,6 @@
       margin-left: 0.4rem;
     }
 
-    /* 6-Column Compact Grid */
     .columns-grid {
       max-width: 1480px;
       margin: 0 auto 2rem auto;
@@ -328,6 +327,26 @@
       border: 1px solid rgba(255, 255, 255, 0.3);
       display: flex;
       flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .viewer-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid rgba(0, 39, 76, 0.12);
+    }
+
+    .open-pdf-btn {
+      background-color: var(--line);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
     }
 
     .pdf-frame {
@@ -394,79 +413,55 @@
     const NOTES_ROOT = "notes";
 
     const DEFAULT_DATA = [
-     const DEFAULT_DATA = [
-  {
-    "title": "General",
-    "links": [
       {
-        "name": "Assignments",
-        "url": "https://docs.google.com/spreadsheets/d/1ULYJtE330HzXv3WcfpGRADIVsm8iAXU5dFCvK2FLMBk/edit?gid=1442966393#gid=1442966393"
+        title: "Classes",
+        links: [
+          { name: "Canvas / LMS", url: "https://canvas.instructure.com" },
+          { name: "University Email", url: "https://mail.google.com" }
+        ]
       },
       {
-        "name": "NOTION Calendar",
-        "url": "https://calendar.notion.com/?notionUserId=1ccd872b-594c-8110-acfc-000266f896d0&notionUserEmail=rytwid478%40gmail.com"
+        title: "Study Tools",
+        links: [
+          { name: "Quizlet", url: "https://quizlet.com" },
+          { name: "Google Scholar", url: "https://scholar.google.com" }
+        ]
       },
       {
-        "name": "Atlas",
-        "url": "https://atlas.ai.umich.edu"
+        title: "Productivity",
+        links: [
+          { name: "Google Drive", url: "https://drive.google.com" },
+          { name: "Notion", url: "https://notion.so" }
+        ]
       },
       {
-        "name": "Google Calendar",
-        "url": "https://calendar.google.com/calendar/u/0/r/week/2026/12/13"
-      }
-    ]
-  },
-  {
-    "title": "Math 215",
-    "links": [
-      {
-        "name": "M215 Canvas (Assignments)",
-        "url": "https://umich.instructure.com/courses/884698/assignments"
+        title: "Resources",
+        links: [
+          { name: "Library Portal", url: "https://www.worldcat.org" },
+          { name: "Citation Generator", url: "https://www.mybib.com" }
+        ]
       },
       {
-        "name": "Desmos 3D",
-        "url": "https://www.desmos.com/3d"
-      }
-    ]
-  },
-  {
-    "title": "Physics 140",
-    "links": [
+        title: "Personal",
+        links: [
+          { name: "YouTube", url: "https://youtube.com" },
+          { name: "GitHub", url: "https://github.com" }
+        ]
+      },
       {
-        "name": "P140 Canvas Modules",
-        "url": "https://umich.instructure.com/courses/858449"
+        title: "Quick Links",
+        links: [
+          { name: "Calendar", url: "https://calendar.google.com" },
+          { name: "Maps", url: "https://maps.google.com" }
+        ]
       }
-    ]
-  },
-  {
-    "title": "Engineering 101",
-    "links": [
-      {
-        "name": "E101 GitHub",
-        "url": "https://engr101staff.github.io/engr101.org/"
-      }
-    ]
-  },
-  {
-    "title": "Engineering 110",
-    "links": [
-      {
-        "name": "E110 Modules",
-        "url": "https://umich.instructure.com/courses/860644/pages/modules-page-4"
-      }
-    ]
-  },
-  {
-    "title": "Mracing",
-    "links": []
-  }
-];
+    ];
+
     let columnsData = DEFAULT_DATA;
     try {
       const saved = JSON.parse(localStorage.getItem("myDashboardLinks"));
       if (Array.isArray(saved) && saved.length > 0) {
         columnsData = saved;
-        // Automatically add a 6th column if upgrading from 5 columns
         while (columnsData.length < 6) {
           columnsData.push({ title: "Column " + (columnsData.length + 1), links: [] });
         }
@@ -569,7 +564,6 @@
       });
     }
 
-    // Load Folders & PDFs directly from GitHub Repository
     let repoFolders = [];
     let activeFolder = null;
     let activeFilePath = null;
@@ -579,14 +573,14 @@
       try {
         const res = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${NOTES_ROOT}`);
         if (!res.ok) {
-          bar.innerHTML = `<span class="muted-text">No notes/ folder found on GitHub yet. Create notes/YourClassName/ and upload PDFs inside it.</span>`;
+          bar.innerHTML = `<span class="muted-text">No notes/ folder found on GitHub yet.</span>`;
           return;
         }
         const items = await res.json();
         repoFolders = items.filter(item => item.type === "dir");
 
         if (repoFolders.length === 0) {
-          bar.innerHTML = `<span class="muted-text">Create a subfolder inside notes/ on GitHub (e.g., notes/Biology/) and put your PDFs inside it.</span>`;
+          bar.innerHTML = `<span class="muted-text">No subfolders inside notes/ yet.</span>`;
           return;
         }
 
@@ -661,7 +655,13 @@
         if (selectedFile) {
           const encodedPath = selectedFile.path.split("/").map(encodeURIComponent).join("/");
           const livePdfUrl = `https://${GITHUB_USER}.github.io/${encodedPath}`;
-          viewer.innerHTML = `<iframe class="pdf-frame" src="${livePdfUrl}"></iframe>`;
+          viewer.innerHTML = `
+            <div class="viewer-toolbar">
+              <span class="muted-text">${selectedFile.name}</span>
+              <a href="${livePdfUrl}" target="_blank" rel="noopener noreferrer" class="open-pdf-btn">Open PDF Fullscreen ↗</a>
+            </div>
+            <iframe class="pdf-frame" src="${livePdfUrl}"></iframe>
+          `;
         }
       } catch (err) {
         list.innerHTML = `<p class="muted-text">Error loading files.</p>`;
